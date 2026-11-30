@@ -6,3 +6,4 @@
 *.MAP
 *.EXE
 *.COM
+**/cmake-build-*/**

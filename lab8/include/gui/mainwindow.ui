@@ -1,0 +1,1139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1280</width>
+    <height>840</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>1060</width>
+    <height>700</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>SYSMON — мониторинг системы (asm × Qt6)</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">
+QWidget { color: #ebdbb2; font-family: &quot;JetBrains Mono&quot;, &quot;Noto Sans Mono&quot;, &quot;DejaVu Sans Mono&quot;, monospace; }
+QMainWindow { background: #1d2021; }
+QToolTip { background: #3c3836; color: #ebdbb2; border: 1px solid #504945; padding: 4px 8px; }
+
+QLabel#titleLabel { font-size: 26px; font-weight: bold; color: #b8bb26; }
+QLabel#subtitleLabel { color: #928374; font-size: 11px; }
+QLabel[role=&quot;caption&quot;] { color: #928374; font-size: 11px; }
+QLabel[role=&quot;chartTitle&quot;] { color: #a89984; font-size: 11px; font-weight: bold; }
+
+QLabel#liveBadge { color: #b8bb26; border: 1px solid #b8bb26; border-radius: 10px; padding: 3px 12px; font-size: 11px; font-weight: bold; background: rgba(184,187,38,26); }
+QLabel#liveBadge[mode=&quot;pause&quot;] { color: #fabd2f; border-color: #fabd2f; background: rgba(250,189,47,26); }
+QLabel#liveBadge[mode=&quot;error&quot;] { color: #fb4934; border-color: #fb4934; background: rgba(251,73,52,26); }
+
+QFrame#cpuCard, QFrame#memCard, QFrame#diskCard, QFrame#tempCard,
+QFrame#cpuChartCard, QFrame#memChartCard, QFrame#diskChartCard, QFrame#tempChartCard,
+QFrame#controlsBar { background: #282828; border: 1px solid #3c3836; border-radius: 12px; }
+QFrame#cpuCard, QFrame#cpuChartCard { border-top: 3px solid #b8bb26; }
+QFrame#memCard, QFrame#memChartCard { border-top: 3px solid #83a598; }
+QFrame#diskCard, QFrame#diskChartCard { border-top: 3px solid #fabd2f; }
+QFrame#tempCard, QFrame#tempChartCard { border-top: 3px solid #fe8019; }
+QFrame#tempCard[state=&quot;crit&quot;] { border: 1px solid #fb4934; border-top: 3px solid #fb4934; background: #2f2626; }
+
+QLabel#cpuCardTitle { color: #b8bb26; font-size: 11px; font-weight: bold; }
+QLabel#memCardTitle { color: #83a598; font-size: 11px; font-weight: bold; }
+QLabel#diskCardTitle { color: #fabd2f; font-size: 11px; font-weight: bold; }
+QLabel#tempCardTitle { color: #fe8019; font-size: 11px; font-weight: bold; }
+
+QLabel#cpuLoadValue { font-size: 30px; font-weight: bold; color: #b8bb26; }
+QLabel#memValue { font-size: 30px; font-weight: bold; color: #83a598; }
+QLabel#diskValue { font-size: 30px; font-weight: bold; color: #fabd2f; }
+QLabel#tempValue { font-size: 30px; font-weight: bold; color: #fe8019; }
+QLabel#tempValue[state=&quot;warn&quot;] { color: #fabd2f; }
+QLabel#tempValue[state=&quot;crit&quot;] { color: #fb4934; }
+QLabel#tempValue[state=&quot;na&quot;] { color: #928374; }
+QLabel#tempState { color: #b8bb26; font-size: 11px; font-weight: bold; }
+QLabel#tempState[state=&quot;warn&quot;] { color: #fabd2f; }
+QLabel#tempState[state=&quot;crit&quot;] { color: #fb4934; }
+QLabel#tempState[state=&quot;na&quot;] { color: #928374; }
+
+QLabel#cpuChartValue { color: #b8bb26; font-weight: bold; }
+QLabel#memChartValue { color: #83a598; font-weight: bold; }
+QLabel#diskChartValue { color: #fabd2f; font-weight: bold; }
+QLabel#tempChartValue { color: #fe8019; font-weight: bold; }
+
+QProgressBar { background: #3c3836; border: none; border-radius: 6px; }
+QProgressBar::chunk { border-radius: 6px; background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #458588, stop:1 #83a598); }
+QProgressBar#diskBar::chunk { background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #d79921, stop:1 #fe8019); }
+
+QComboBox { background: #3c3836; border: 1px solid #504945; border-radius: 8px; padding: 4px 8px; color: #ebdbb2; }
+QComboBox:hover { border-color: #665c54; }
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox::down-arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #a89984; margin-right: 6px; }
+QComboBox QAbstractItemView { background: #282828; border: 1px solid #504945; selection-background-color: #504945; selection-color: #ebdbb2; outline: none; }
+
+QSlider::groove:horizontal { height: 6px; background: #3c3836; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: #b8bb26; border-radius: 3px; }
+QSlider::handle:horizontal { width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; background: #ebdbb2; border: 2px solid #b8bb26; }
+QSlider::handle:horizontal:hover { background: #ffffff; }
+
+QSpinBox, QDoubleSpinBox { background: #3c3836; border: 1px solid #504945; border-radius: 8px; padding: 4px 6px; color: #ebdbb2; }
+QSpinBox::up-button, QDoubleSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 16px; background: #504945; border-top-right-radius: 8px; }
+QSpinBox::down-button, QDoubleSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 16px; background: #504945; border-bottom-right-radius: 8px; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid #ebdbb2; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #ebdbb2; }
+
+QCheckBox { spacing: 8px; color: #a89984; }
+QCheckBox::indicator { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #665c54; background: #3c3836; }
+QCheckBox::indicator:checked { background: #b8bb26; border-color: #b8bb26; }
+QCheckBox::indicator:hover { border-color: #a89984; }
+
+QPushButton { background: #3c3836; border: 1px solid #504945; border-radius: 8px; padding: 7px 14px; color: #ebdbb2; font-weight: bold; }
+QPushButton:hover { background: #504945; border-color: #665c54; }
+QPushButton:pressed { background: #665c54; }
+QPushButton#pauseButton:checked { background: rgba(184,187,38,38); border-color: #b8bb26; color: #b8bb26; }
+QPushButton#resetButton:hover { border-color: #fb4934; color: #fb4934; }
+QPushButton#snapshotButton { border-color: #83a598; color: #83a598; }
+QPushButton#snapshotButton:hover { background: rgba(131,165,152,38); }
+
+QFrame#sepA, QFrame#sepB { background: #3c3836; border: none; }
+
+QStatusBar { background: #1d2021; color: #928374; border-top: 1px solid #3c3836; }
+QStatusBar QLabel { color: #928374; font-size: 11px; }
+QStatusBar::item { border: none; }
+
+QScrollBar:vertical { background: #1d2021; width: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: #504945; border-radius: 5px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: #665c54; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
+QScrollBar:horizontal { background: #1d2021; height: 10px; margin: 0; }
+QScrollBar::handle:horizontal { background: #504945; border-radius: 5px; min-width: 24px; }
+QScrollBar::handle:horizontal:hover { background: #665c54; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: none; }
+</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="rootLayout">
+    <property name="spacing">
+     <number>12</number>
+    </property>
+    <property name="leftMargin">
+     <number>16</number>
+    </property>
+    <property name="topMargin">
+     <number>14</number>
+    </property>
+    <property name="rightMargin">
+     <number>16</number>
+    </property>
+    <property name="bottomMargin">
+     <number>12</number>
+    </property>
+    <item>
+     <layout class="QHBoxLayout" name="headerRow">
+      <property name="spacing">
+       <number>12</number>
+      </property>
+      <item>
+       <layout class="QVBoxLayout" name="titleBlock">
+        <property name="spacing">
+         <number>2</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="titleLabel">
+          <property name="text">
+           <string>SYSMON // ASM</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="subtitleLabel">
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <spacer name="headerSpacer">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="liveBadge">
+        <property name="text">
+         <string>● LIVE</string>
+        </property>
+        <property name="mode" stdset="0">
+         <string>live</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pauseButton">
+        <property name="toolTip">
+         <string>Остановить/возобновить опрос датчиков</string>
+        </property>
+        <property name="text">
+         <string>Пауза</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="cardsRow">
+      <property name="spacing">
+       <number>12</number>
+      </property>
+      <item>
+       <widget class="QFrame" name="cpuCard">
+        <property name="minimumSize">
+         <size>
+          <width>240</width>
+          <height>170</height>
+         </size>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="cpuCardLayout">
+         <property name="spacing">
+          <number>5</number>
+         </property>
+         <property name="leftMargin">
+          <number>14</number>
+         </property>
+         <property name="topMargin">
+          <number>12</number>
+         </property>
+         <property name="rightMargin">
+          <number>14</number>
+         </property>
+         <property name="bottomMargin">
+          <number>12</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="cpuCardTitle">
+           <property name="text">
+            <string>ПРОЦЕССОР</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="cpuBrand">
+           <property name="text">
+            <string>определение…</string>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="cpuMeta">
+           <property name="text">
+            <string>—</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="cpuSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>8</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="cpuLoadValue">
+           <property name="text">
+            <string>— %</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="cpuLoadCaption">
+           <property name="text">
+            <string>загрузка сейчас</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="memCard">
+        <property name="minimumSize">
+         <size>
+          <width>240</width>
+          <height>170</height>
+         </size>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="memCardLayout">
+         <property name="spacing">
+          <number>5</number>
+         </property>
+         <property name="leftMargin">
+          <number>14</number>
+         </property>
+         <property name="topMargin">
+          <number>12</number>
+         </property>
+         <property name="rightMargin">
+          <number>14</number>
+         </property>
+         <property name="bottomMargin">
+          <number>12</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="memCardTitle">
+           <property name="text">
+            <string>ОПЕРАТИВНАЯ ПАМЯТЬ</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="memValue">
+           <property name="text">
+            <string>— %</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="memDetail">
+           <property name="text">
+            <string>— / — ГиБ использовано</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="memSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>8</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QProgressBar" name="memBar">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>12</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>12</height>
+            </size>
+           </property>
+           <property name="value">
+            <number>0</number>
+           </property>
+           <property name="textVisible">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="memAvail">
+           <property name="text">
+            <string>доступно: — ГиБ</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="diskCard">
+        <property name="minimumSize">
+         <size>
+          <width>240</width>
+          <height>170</height>
+         </size>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="diskCardLayout">
+         <property name="spacing">
+          <number>5</number>
+         </property>
+         <property name="leftMargin">
+          <number>14</number>
+         </property>
+         <property name="topMargin">
+          <number>12</number>
+         </property>
+         <property name="rightMargin">
+          <number>14</number>
+         </property>
+         <property name="bottomMargin">
+          <number>12</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="diskCardTitle">
+           <property name="text">
+            <string>ДИСКОВОЕ ПРОСТРАНСТВО</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="diskPathCombo">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="editable">
+            <bool>true</bool>
+           </property>
+           <property name="insertPolicy">
+            <enum>QComboBox::InsertPolicy::NoInsert</enum>
+           </property>
+           <item>
+            <property name="text">
+             <string>/</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>/home</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="diskValue">
+           <property name="text">
+            <string>— ГиБ</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="diskDetail">
+           <property name="text">
+            <string>свободно из — ГиБ</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="diskSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>8</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QProgressBar" name="diskBar">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>12</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>12</height>
+            </size>
+           </property>
+           <property name="value">
+            <number>0</number>
+           </property>
+           <property name="textVisible">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="tempCard">
+        <property name="minimumSize">
+         <size>
+          <width>240</width>
+          <height>170</height>
+         </size>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <property name="state" stdset="0">
+         <string>na</string>
+        </property>
+        <layout class="QVBoxLayout" name="tempCardLayout">
+         <property name="spacing">
+          <number>5</number>
+         </property>
+         <property name="leftMargin">
+          <number>14</number>
+         </property>
+         <property name="topMargin">
+          <number>12</number>
+         </property>
+         <property name="rightMargin">
+          <number>14</number>
+         </property>
+         <property name="bottomMargin">
+          <number>12</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="tempCardTitle">
+           <property name="text">
+            <string>ТЕМПЕРАТУРА CPU</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="tempValue">
+           <property name="text">
+            <string>— °C</string>
+           </property>
+           <property name="state" stdset="0">
+            <string>na</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="tempState">
+           <property name="text">
+            <string>ОЖИДАНИЕ ДАННЫХ</string>
+           </property>
+           <property name="state" stdset="0">
+            <string>na</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="tempSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>8</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="tempThresholdNote">
+           <property name="text">
+            <string>порог тревоги: 80 °C</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="tempSensorNote">
+           <property name="text">
+            <string>источник: thermal_zone0 / hwmon0–9</string>
+           </property>
+           <property name="role" stdset="0">
+            <string>caption</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QGridLayout" name="chartsGrid">
+      <property name="spacing">
+       <number>12</number>
+      </property>
+      <item row="0" column="0">
+       <widget class="QFrame" name="cpuChartCard">
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="cpuChartLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>10</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>10</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="cpuChartHeader">
+           <item>
+            <widget class="QLabel" name="cpuChartTitle">
+             <property name="text">
+              <string>НАГРУЗКА CPU · %</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>chartTitle</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="s1">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QLabel" name="cpuChartValue">
+             <property name="text">
+              <string>—</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="LiveChart" name="cpuChart" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>150</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QFrame" name="memChartCard">
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="memChartLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>10</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>10</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="memChartHeader">
+           <item>
+            <widget class="QLabel" name="memChartTitle">
+             <property name="text">
+              <string>ИСПОЛЬЗОВАНИЕ ПАМЯТИ · %</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>chartTitle</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="s2">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QLabel" name="memChartValue">
+             <property name="text">
+              <string>—</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="LiveChart" name="memChart" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>150</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QFrame" name="diskChartCard">
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="diskChartLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>10</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>10</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="diskChartHeader">
+           <item>
+            <widget class="QLabel" name="diskChartTitle">
+             <property name="text">
+              <string>ДИСКОВАЯ АКТИВНОСТЬ · KiB/s</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>chartTitle</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="s3">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QLabel" name="diskChartValue">
+             <property name="text">
+              <string>—</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="LiveChart" name="diskChart" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>150</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QFrame" name="tempChartCard">
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QVBoxLayout" name="tempChartLayout">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>10</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>10</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="tempChartHeader">
+           <item>
+            <widget class="QLabel" name="tempChartTitle">
+             <property name="text">
+              <string>ТЕМПЕРАТУРА · °C</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>chartTitle</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="s4">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QLabel" name="tempChartValue">
+             <property name="text">
+              <string>—</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="LiveChart" name="tempChart" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>150</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QFrame" name="controlsBar">
+      <property name="frameShape">
+       <enum>QFrame::Shape::StyledPanel</enum>
+      </property>
+      <layout class="QHBoxLayout" name="controlsLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>10</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>10</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="intervalLabel">
+         <property name="text">
+          <string>интервал</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>caption</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSlider" name="intervalSlider">
+         <property name="minimumSize">
+          <size>
+           <width>150</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>150</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="minimum">
+          <number>100</number>
+         </property>
+         <property name="maximum">
+          <number>2000</number>
+         </property>
+         <property name="singleStep">
+          <number>50</number>
+         </property>
+         <property name="pageStep">
+          <number>100</number>
+         </property>
+         <property name="value">
+          <number>500</number>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="intervalValue">
+         <property name="minimumSize">
+          <size>
+           <width>64</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>500 мс</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="sepA">
+         <property name="minimumSize">
+          <size>
+           <width>1</width>
+           <height>24</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>1</width>
+           <height>24</height>
+          </size>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::Shape::NoFrame</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="windowLabel">
+         <property name="text">
+          <string>окно</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>caption</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSpinBox" name="windowSpin">
+         <property name="suffix">
+          <string> тч</string>
+         </property>
+         <property name="minimum">
+          <number>30</number>
+         </property>
+         <property name="maximum">
+          <number>600</number>
+         </property>
+         <property name="value">
+          <number>120</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="thresholdLabel">
+         <property name="text">
+          <string>порог t°</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>caption</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QDoubleSpinBox" name="thresholdSpin">
+         <property name="suffix">
+          <string> °C</string>
+         </property>
+         <property name="decimals">
+          <number>0</number>
+         </property>
+         <property name="minimum">
+          <double>40.000000000000000</double>
+         </property>
+         <property name="maximum">
+          <double>105.000000000000000</double>
+         </property>
+         <property name="value">
+          <double>80.000000000000000</double>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="sepB">
+         <property name="minimumSize">
+          <size>
+           <width>1</width>
+           <height>24</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>1</width>
+           <height>24</height>
+          </size>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::Shape::NoFrame</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="smoothCheck">
+         <property name="text">
+          <string>сглаживание</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="soundCheck">
+         <property name="text">
+          <string>звук тревоги</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="controlsSpacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="resetButton">
+         <property name="text">
+          <string>Сброс графиков</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="snapshotButton">
+         <property name="text">
+          <string>Снимок…</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>LiveChart</class>
+   <extends>QWidget</extends>
+   <header>../../../include/gui/live_chart/LiveChart.hpp</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
