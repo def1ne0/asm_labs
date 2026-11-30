@@ -6,23 +6,23 @@
 #   define EXTERN_C_END }
 #   define NOEXCEPT noexcept
 #   define RESTRICT __restrict
-#else
+#else // ifdef __cplusplus
 #   include <stdint.h>
 #   define EXTERN_C_BEGIN
 #   define EXTERN_C_END
 #   define RESTRICT restrict
 #   if defined(__GNUC__) || defined(__clang__)
 #       define NOEXCEPT __attribute__((nothrow))
-#   else
+#   else // if defined(__GNUC__) || defined(__clang__)
 #       define NOEXCEPT
-#   endif
-#endif
+#   endif // if defined(__GNUC__) || defined(__clang__)
+#endif // ifdef __cplusplus
 
 #if defined(__GNUC__) || defined(__clang__)
-  #define NONNULL(...)   __attribute__((nonnull(__VA_ARGS__)))
-#else
-  #define NONNULL(...)
-#endif
+#   define NONNULL(...)   __attribute__((nonnull(__VA_ARGS__)))
+#else // if defined(__GNUC__) || defined(__clang__)
+#   define NONNULL(...)
+#endif // if defined(__GNUC__) || defined(__clang__)
 
 EXTERN_C_BEGIN
 
@@ -95,14 +95,10 @@ int asm_get_disk_activity(
 /*
  * contracts:
  *  not thread-safe
+ * ret:
+ *  < 0 - err
  */
 double asm_get_cpu_temp_c() NOEXCEPT;
-
-// int asm_print_str(const char* s);
-
-// int asm_print_long(long v);
-
-// int asm_sysinfo_report(const char* disk_path);
 
 EXTERN_C_END
 

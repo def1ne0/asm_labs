@@ -7,7 +7,7 @@
 namespace sysmon {
 
 template <std::size_t MaxLen>
-struct  fixed_string {
+struct fixed_string {
     std::array<char, MaxLen + 1> data_;
     std::size_t len_;
 

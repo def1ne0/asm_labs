@@ -1,54 +1,18 @@
-; =====================================================================
-; Лабораторная работа N7. Вариант 8.
-; Тема: Загрузка и выполнение программ. Работа с памятью.
-;
-; ЗАДАНИЕ: написать программу, запускающую саму себя N раз
-;          (N - число в диапазоне [1, 255]). При запуске и окончании
-;          программы выдавать номер текущей копии.
-;
-; РЕШЕНИЕ: программа организует цепочку синхронных вызовов EXEC
-;          (функция DOS 4Bh AL=00h): копия с номером K запускает копию
-;          K+1 и ожидает её завершения. Число запусков N и номер текущей
-;          копии K передаются в командной строке (N - параметр
-;          пользователя, K - внутренний параметр цепочки).
-;          Всего образуется N+1 копий с номерами 1..N+1; каждая копия
-;          выводит свой номер при старте и при завершении.
-;
-; ВЫЗОВ:   LAB7.COM N [K]
-;            N - число запусков самой себя (1..255);
-;            K - номер текущей копии (по умолчанию 1).
-;          Коды завершения: 0 - успех, 1 - ошибка командной строки,
-;          2 - ошибка запуска (EXEC), 3 - ошибка усечения памяти.
-;
-; ИСПОЛЬЗОВАННЫЕ ФУНКЦИИ DOS (INT 21h):
-;   4Ah  - изменить размер блока памяти (усечение своего блока);
-;   4Bh AL=00h - ЗАГРУЗИТЬ И ВЫПОЛНИТЬ программу (EXEC);
-;   09h  - вывод строки с '$'-окончанием;
-;   4Ch  - завершение процесса с кодом возврата.
-;
-; ФОРМАТ:  COM-программа (tiny model). Сборка:
-;            TASM: tasm /m9 LAB7_V8.ASM   и   tlink /t LAB7_V8.OBJ
-;          Исходник в кодировке UTF-8; перед сборкой в DOS его следует
-;          перекодировать в CP866, чтобы русские сообщения выводились
-;          корректно (в комплекте есть файл LAB7_V8_CP866.ASM).
-; =====================================================================
-
 .model  tiny
 .code
 org 100h
 
 STACK_SIZE      equ     200h
 STACK_TOP       equ     PROG_LEN + 100h + STACK_SIZE
-KEEP_PARAS      equ     (STACK_TOP shr 4) + 1 ; размер программы в параграфах
+KEEP_PARAS      equ     (STACK_TOP shr 4) + 1 ; размер проги в параграфах
 
 start:
     mov     psp_seg, cs     ; CS=DS=ES=SS=PSP
     mov     sp, STACK_TOP
 
-; --- 1. Усечение блока памяти до размеров программы+стека.
-    mov     ah, 4Ah         ; изменить размер блока памяти
-    mov     bx, KEEP_PARAS  ; новый размер в 16-байтных параграфах
-    int     21h             ; ES = сегмент блока = PSP = CS
+    mov     ah, 4Ah
+    mov     bx, KEEP_PARAS
+    int     21h
     jnc     mem_ok
     mov     exit_code, 3
     mov     err_code, ax
@@ -70,31 +34,26 @@ start:
     jmp     do_exit
 
 mem_ok:
-; --- 2. Определение полного пути к себе (из блока окружения, PSP:2Ch).
-    call    get_self_path   ; self_path <- путь к программе
+    call    get_self_path
 
-; --- 3. Разбор командной строки своего PSP (80h): N [K]
-    call    parse_args      ; -> total_n, cur_k
-    jc      do_exit         ; ошибка разбора уже напечатана
+    call    parse_args
+    jc      do_exit
 
-; --- 4. Пояснительные строки о старте
     cmp     cur_k, 1
     jne     no_banner
     call    print_banner
 no_banner:
-    call    print_started   ; "Копия K из M запущена"
+    call    print_started
 
-; --- 5. Запуск следующей копии, пока номер текущей копии K <= N
     mov     ax, cur_k
     cmp     ax, total_n
-    ja      no_exec         ; K > N - эта копия никого не запускает
-    call    do_exec         ; EXEC: загрузить и выполнить себя
+    ja      no_exec
+    call    do_exec
 no_exec:
-; --- 6. Пояснительная строка об окончании
-    call    print_finished  ; "Копия K из M завершена"
+    call    print_finished
 do_exit:
     mov     al, exit_code
-    mov     ah, 4Ch         ; завершить процесс с кодом AL
+    mov     ah, 4Ch
     int     21h
 
 ; ---------------------------------------------------------------------
@@ -155,19 +114,19 @@ build_child_cmdline:
     mov     di, offset cmd_tail+1
     mov     al, ' '
     stosb
-    mov     ax, total_n     ; первое число - N
+    mov     ax, total_n
     mov     num_val, ax
     call    append_num
     mov     al, ' '
     stosb
     mov     ax, cur_k
-    inc     ax              ; второе число - номер K+1
+    inc     ax
     mov     num_val, ax
     call    append_num
     mov     ax, di
     sub     ax, offset cmd_tail+1
-    mov     cmd_tail, al    ; длина командной строки
-    mov     byte ptr [di], 0Dh      ; CR - конец строки
+    mov     cmd_tail, al
+    mov     byte ptr [di], 0Dh
     pop     di
     pop     ax
     ret
@@ -175,12 +134,12 @@ build_child_cmdline:
 get_self_path:
     mov     ax, psp_seg
     mov     es, ax
-    mov     ax, es:[2Ch]    ; сегмент блока окружения
+    mov     ax, es:[2Ch]
     mov     es, ax
-    or      ax, ax          ; окружение есть?
+    or      ax, ax
     jz      gsp_fb
     xor     di, di
-gsp_scan: ; ищем конец списка переменных (00 00)
+gsp_scan:
     cmp     byte ptr es:[di], 0
     jne     gsp_next
     cmp     byte ptr es:[di+1], 0
@@ -189,14 +148,14 @@ gsp_next:
     inc     di
     jmp     gsp_scan
 gsp_found:
-    inc     di              ; второй 00h
-    inc     di              ; слово-счётчик записей
+    inc     di
+    inc     di
     cmp     word ptr es:[di], 1
     jne     gsp_fb
-    add     di, 2           ; ES:DI - путь к программе (ASCIZ)
+    add     di, 2
     mov     si, di
     mov     di, offset self_path
-    mov     cx, 127         ; ограничение длины пути
+    mov     cx, 127
 gsp_copy:
     mov     al, es:[si]
     or      al, al
@@ -205,12 +164,12 @@ gsp_copy:
     inc     si
     inc     di
     loop    gsp_copy
-    jmp     gsp_fb          ; путь длиннее буфера
+    jmp     gsp_fb
 gsp_ok:
     cmp     byte ptr self_path, 0
     je      gsp_fb
     ret
-gsp_fb:                                 ; путь не найден - имя по умолчанию
+gsp_fb:
     mov     si, offset fallback_name
     mov     di, offset self_path
 gsp_fb_c:
@@ -238,28 +197,28 @@ gsp_fb_z:
 parse_args:
     mov     ax, psp_seg
     mov     es, ax
-    mov     si, 81h         ; начало хвоста командной строки
+    mov     si, 81h
     call    skip_sp
     mov     al, es:[si]
-    cmp     al, 0Dh         ; командная строка пуста?
+    cmp     al, 0Dh
     je      pa_non
-    call    get_num         ; число N
+    call    get_num
     jc      pa_err
-    cmp     ax, 1           ; проверка диапазона N: 1..255
+    cmp     ax, 1
     jb      pa_badn
     cmp     ax, 255
     ja      pa_badn
     mov     total_n, ax
     call    skip_sp
     mov     al, es:[si]
-    cmp     al, 0Dh         ; второй параметр отсутствует?
+    cmp     al, 0Dh
     je      pa_kdef
-    call    get_num         ; число K
+    call    get_num
     jc      pa_err
     cmp     ax, 1
     jb      pa_badk
     mov     bx, total_n
-    inc     bx              ; допустимые номера копий: 1..N+1
+    inc     bx
     cmp     ax, bx
     ja      pa_badk
     mov     cur_k, ax
@@ -270,7 +229,7 @@ parse_args:
     mov     msg_ptr, offset s_err_extra
     jmp     pa_err
 pa_kdef:
-    mov     cur_k, 1        ; номер копии не задан - это копия 1
+    mov     cur_k, 1
 pa_ok:
     clc
     ret
@@ -306,7 +265,7 @@ get_num:
 gn_l:
     mov     al, es:[si]
     sub     al, '0'
-    jb      gn_done         ; не цифра (пробел, CR, ...)
+    jb      gn_done
     cmp     al, 9
     ja      gn_done
     inc     cx
@@ -314,7 +273,7 @@ gn_l:
     ja      gn_long
     inc     si
     push    ax
-    mov     ax, bx          ; bx = bx*10 + цифра
+    mov     ax, bx
     mov     dx, 10
     mul     dx
     mov     bx, ax
@@ -336,7 +295,6 @@ gn_none:
     stc
     ret
 
-; skip_sp - пропускает пробелы в [es:si]
 skip_sp:
     mov     al, es:[si]
     cmp     al, ' '
@@ -360,7 +318,7 @@ start_line:
     pop     ax
     ret
 
-append_msg:                             ; добавить строку [msg_ptr]
+append_msg:
     push    si
     push    ax
     mov     si, msg_ptr
@@ -376,7 +334,7 @@ am_d:
     pop     si
     ret
 
-append_num:                             ; добавить десятичное [num_val]
+append_num:
     push    ax
     push    bx
     push    cx
@@ -386,7 +344,7 @@ append_num:                             ; добавить десятичное 
     xor     cx, cx
 an_d:
     xor     dx, dx
-    div     bx              ; AX = частное, DX = остаток
+    div     bx
     push    dx
     inc     cx
     test    ax, ax
@@ -403,7 +361,7 @@ an_o:
     pop     ax
     ret
 
-print_line:                             ; CRLF, '$', вывод (AH=09h)
+print_line:
     mov     al, 0Dh
     stosb
     mov     al, 0Ah
@@ -415,7 +373,7 @@ print_line:                             ; CRLF, '$', вывод (AH=09h)
     int     21h
     ret
 
-print_banner:                           ; "=== ... ===" (только копия 1)
+print_banner:
     call    start_line
     mov     msg_ptr, offset s_banner1
     call    append_msg
@@ -425,7 +383,7 @@ print_banner:                           ; "=== ... ===" (только копия
     mov     msg_ptr, offset s_banner2
     call    append_msg
     mov     ax, total_n
-    inc     ax              ; всего копий N+1
+    inc     ax
     mov     num_val, ax
     call    append_num
     mov     msg_ptr, offset s_banner3
@@ -433,7 +391,7 @@ print_banner:                           ; "=== ... ===" (только копия
     call    print_line
     ret
 
-print_started:                          ; "Копия K из M запущена"
+print_started:
     call    start_line
     mov     msg_ptr, offset s_copy
     call    append_msg
@@ -451,7 +409,7 @@ print_started:                          ; "Копия K из M запущена"
     call    print_line
     ret
 
-print_finished:                         ; "Копия K из M завершена"
+print_finished:
     call    start_line
     mov     msg_ptr, offset s_copy
     call    append_msg
@@ -493,14 +451,14 @@ me_miss:
     ret
 
 
-psp_seg         dw      0               ; сегмент PSP текущей копии
-total_n         dw      0               ; N - число запусков самой себя
-cur_k           dw      0               ; номер текущей копии
-num_val         dw      0               ; число для append_num
-msg_ptr         dw      0               ; строка для append_msg
-err_code        dw      0               ; код ошибки DOS
-err_text        dw      0               ; адрес пояснения ошибки
-exit_code       db      0               ; код завершения процесса
+psp_seg         dw      0
+total_n         dw      0
+cur_k           dw      0
+num_val         dw      0
+msg_ptr         dw      0
+err_code        dw      0
+err_text        dw      0
+exit_code       db      0
 
 ; EXEC (EPB) for 4Bh AL=00h:
 epb             dw      0               ; +00h сегмент окружения (0 = тек.)
@@ -514,7 +472,7 @@ cmd_tail        db      40 dup (0)      ; [длина][текст][0Dh] для �
 self_path       db      128 dup (0)     ; путь к исполняемому файлу
 line_buf        db      160 dup (0)     ; буфер поясняющей строки
 
-fallback_name   db      "LAB7.COM", 0   ; имя по умолчанию
+fallback_name   db      "T1.COM", 0
 
 s_banner1       db      "=== Variant 8: program launches itself ", 0
 s_banner2       db      " times, total copies: ", 0
@@ -528,8 +486,8 @@ s_close         db      "): ", 0
 s_err_mem       db      "Memory resizing error (int 4Ah, code ", 0
 s_err_exec      db      "Error launching another instance (int 4Bh, code ", 0
 s_fallback      db      "Path to the program not found in the environment; using LAB7.COM from the current directory", 0
-s_err_non       db      "parameter N is not specified (format: LAB7.COM N [K])", 0
-s_err_badn      db      "N must be a number in the range 1–255 (format: LAB7.COM N [K])", 0
+s_err_non       db      "parameter N is not specified (format: T1.COM N [K])", 0
+s_err_badn      db      "N must be a number in the range [1; 255] (format: T1.COM N [K])", 0
 s_err_badk      db      "the copy number K must be in the range [1; N+1]", 0
 s_err_extra     db      "extra characters at the end of the command line", 0
 s_err_big       db      "number too long (maximum 3 digits)", 0
@@ -555,6 +513,6 @@ exec_err_tbl    dw      2, m_exec2
                 dw      11, m_exec11
                 dw      0, 0
 
-PROG_LEN        equ     $ - start       ; progrma length (.code + .data)
+PROG_LEN        equ     $ - start       ; program length (.code + .data)
 
 end start

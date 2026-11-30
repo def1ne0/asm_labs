@@ -25,6 +25,7 @@ QString fmt(double v, double hi) {
     const int dec = hi >= 50 ? 0 : hi >= 5 ? 1 : 2;
     return QString::number(v, 'f', dec);
 }
+
 } // namespace
 
 LiveChart::LiveChart(QWidget *parent) : QWidget(parent) {
@@ -47,7 +48,7 @@ void LiveChart::setAutoRange(double floorLo, double floorHi) {
 void LiveChart::setThreshold(double v)      { threshold_ = v; update(); }
 void LiveChart::setSmoothing(bool on)       { smooth_ = on; update(); }
 void LiveChart::setTimeSpan(double seconds) { span_sec_ = seconds; update(); }
-void LiveChart::setUnit(const QString &u)   { unit_ = u; update(); }
+void LiveChart::setUnit(const QString& u)   { unit_ = u; update(); }
 
 void LiveChart::setCapacity(int points) {
     capacity_ = std::clamp(points, 2, 4096);
@@ -88,7 +89,7 @@ QVector<double> LiveChart::smoothed(const QVector<double> &d) {
     return out;
 }
 
-void LiveChart::paintEvent(QPaintEvent *) {
+void LiveChart::paintEvent(QPaintEvent* /* event */) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing, true);
     QFont f(QStringLiteral("JetBrains Mono"));
@@ -148,7 +149,7 @@ void LiveChart::paintEvent(QPaintEvent *) {
         p.setClipRect(plot);
 
         const double step = plot.width() / static_cast<double>(std::max(1, capacity_ - 1));
-        for (const Series &s : series_) {
+        for (const auto& s : series_) {
             const QVector<double> d = smooth_ ? smoothed(s.data) : s.data;
             const int n = static_cast<int>(d.size());
             if (n < 1) continue;

@@ -16,17 +16,22 @@ public:
     void setCapacity(int points);
     void setSmoothing(bool on);
     void setTimeSpan(double seconds);
-    void setUnit(const QString &unit);
+    void setUnit(const QString& unit);
     void push(double v0, double v1 = 0.0);
     void clearData();
     double lastValue(int series = 0) const;
 
 protected:
-    void paintEvent(QPaintEvent *event) override;
+    void paintEvent(QPaintEvent* /* event */) override;
 
 private:
-    struct Series { QString name; QColor color; QVector<double> data; };
-    static QVector<double> smoothed(const QVector<double> &d);
+    struct Series {
+        QString name;
+        QColor color;
+        QVector<double> data;
+    };
+
+    static QVector<double> smoothed(const QVector<double>& d);
 
     QVector<Series> series_;
     int    capacity_ = 120;
